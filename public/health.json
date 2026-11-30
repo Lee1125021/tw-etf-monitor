@@ -1,9 +1,24 @@
 {
-  "generated_at": "2026-11-27T21:04:10.595895+08:00",
+  "generated_at": "2026-11-30T15:35:00.000151+08:00",
   "mode": "close",
   "healthy": true,
   "statuses": {
     "0050": "verified",
     "0052": "verified"
+  },
+  "data_date": "2026-11-30",
+  "historical_cutoff": null,
+  "modes": {
+    "close": {
+      "generated_at": "2026-11-30T15:35:00.000151+08:00",
+      "mode": "close",
+      "healthy": true,
+      "statuses": {
+        "0050": "verified",
+        "0052": "verified"
+      },
+      "data_date": "2026-11-30",
+      "historical_cutoff": null
+    }
   }
 }
