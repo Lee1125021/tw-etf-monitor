@@ -122,10 +122,13 @@ class MonitorTests(unittest.TestCase):
             return official["price"], True, "matched", now
 
         with (
+            patch.object(monitor, "trading_sessions", return_value={date(2026, 8, 19)}),
+            patch.object(monitor, "datetime", wraps=datetime) as mock_clock,
             patch.object(monitor, "run_close", return_value=close_payload),
             patch.object(monitor, "fetch_twse_intraday_quote", side_effect=official_quote),
             patch.object(monitor, "compare_yahoo_intraday", side_effect=yahoo_match),
         ):
+            mock_clock.now.return_value = now
             payload = monitor.run_intraday(now)
 
         self.assertEqual(payload["etfs"]["0050"]["price"], 103.8)
@@ -147,10 +150,13 @@ class MonitorTests(unittest.TestCase):
         quote = {"price": 103.8, "previous_close": 103.1, "date": now.date(), "timestamp": now}
         mismatch = (103.7, False, "Yahoo intraday price mismatch", now)
         with (
+            patch.object(monitor, "trading_sessions", return_value={date(2026, 8, 19)}),
+            patch.object(monitor, "datetime", wraps=datetime) as mock_clock,
             patch.object(monitor, "run_close", return_value=close_payload),
             patch.object(monitor, "fetch_twse_intraday_quote", return_value=quote),
             patch.object(monitor, "compare_yahoo_intraday", return_value=mismatch),
         ):
+            mock_clock.now.return_value = now
             payload = monitor.run_intraday(now)
 
         self.assertEqual(payload["etfs"]["0050"]["status"], "尚無法驗證")
