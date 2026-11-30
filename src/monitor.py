@@ -377,10 +377,10 @@ def compare_yahoo_intraday(symbol: str, official: dict[str, Any]) -> tuple[float
         if snapshot["date"] != official["date"]:
             return None, False, "Yahoo intraday date mismatch", snapshot_time
         if abs((snapshot_time - official["timestamp"]).total_seconds()) > 90:
-            return None, False, "Yahoo intraday timestamp mismatch", snapshot_time
+            return None, False, f"Yahoo intraday timestamp mismatch: MIS={official['timestamp'].isoformat()} Yahoo={snapshot_time.isoformat()}", snapshot_time
         yahoo_price = float(snapshot["price"])
         ok = abs(yahoo_price - float(official["price"])) <= 0.011
-        return yahoo_price, ok, "matched" if ok else "Yahoo intraday price mismatch", snapshot_time
+        return yahoo_price, ok, "matched" if ok else f"Yahoo intraday price mismatch: MIS={official['price']} Yahoo={yahoo_price}", snapshot_time
     except Exception as e:
         return None, False, f"Yahoo intraday validation error: {e}", None
 
