@@ -320,7 +320,7 @@ def parse_twse_intraday_payload(payload: dict[str, Any], symbol: str) -> dict[st
     previous_close = num(row.get("y"))
     raw_date = str(row.get("d", ""))
     raw_time = str(row.get("t", ""))
-    if math.isnan(price) or len(raw_date) != 8 or not raw_time:
+    if not math.isfinite(price) or price <= 0 or len(raw_date) != 8 or not raw_time:
         raise ValidationError(f"TWSE MIS quote incomplete for {symbol}")
     quote_time = datetime.strptime(f"{raw_date} {raw_time}", "%Y%m%d %H:%M:%S").replace(tzinfo=TZ)
     return {
@@ -334,7 +334,7 @@ def parse_twse_intraday_payload(payload: dict[str, Any], symbol: str) -> dict[st
 def fetch_twse_intraday_quote(symbol: str) -> dict[str, Any]:
     payload = get_json(
         TWSE_MIS,
-        params={"ex_ch": f"tse_{symbol}.tw", "json": "1", "delay": "0"},
+        params={"ex_ch": f"tse_{symbol}.tw", "json": "1", "delay": "0", "_": int(time.time() * 1000)},
     )
     return parse_twse_intraday_payload(payload, symbol)
 
@@ -534,7 +534,11 @@ def run_close(now: datetime) -> dict[str, Any]:
 def run_intraday(now: datetime) -> dict[str, Any]:
     # Historical indicators use the latest completed TWSE session only. The intraday price is official TWSE
     # MIS data and is never inserted into MA60/High52. Yahoo is validation-only.
-    close_output = run_close(now - timedelta(days=1))
+    sessions = trading_sessions(now.date() - timedelta(days=31), now.date() - timedelta(days=1))
+    if not sessions:
+        raise ValidationError("Previous completed TWSE session unavailable")
+    cutoff = max(sessions)
+    close_output = run_close(datetime.combine(cutoff, clock_time(16, 30), tzinfo=TZ))
     out: dict[str, Any] = {
         "generated_at": now.isoformat(),
         "mode": "intraday",
@@ -544,12 +548,12 @@ def run_intraday(now: datetime) -> dict[str, Any]:
     }
     for symbol in SYMBOLS:
         base = close_output["etfs"].get(symbol, {})
-        if base.get("status") != "verified":
+        if base.get("status") != "verified" or base.get("as_of") != cutoff.isoformat():
             out["etfs"][symbol] = {"status": "尚無法驗證", "historical_validation": base}
             continue
         try:
             official = fetch_twse_intraday_quote(symbol)
-            if abs((now - official["timestamp"]).total_seconds()) > 180:
+            if abs((datetime.now(TZ) - official["timestamp"]).total_seconds()) > 180:
                 raise ValidationError("TWSE MIS quote stale")
             if official["date"] != now.date():
                 raise ValidationError("TWSE MIS quote is not from today")
@@ -567,7 +571,6 @@ def run_intraday(now: datetime) -> dict[str, Any]:
             if not yahoo_ok:
                 out["etfs"][symbol] = {
                     "status": "尚無法驗證",
-                    "historical": base,
                     "validation": validation,
                 }
                 continue
@@ -607,7 +610,7 @@ def run_intraday(now: datetime) -> dict[str, Any]:
                 "note": "盤中資料不得作為正式收盤觸發；正式結果由收盤模式確認。",
             }
         except Exception as e:
-            out["etfs"][symbol] = {"status": "尚無法驗證", "error": str(e), "historical": base}
+            out["etfs"][symbol] = {"status": "尚無法驗證", "error": str(e)}
     return out
 
 
@@ -659,7 +662,16 @@ def write_outputs(mode: str, payload: dict[str, Any]) -> None:
         "healthy": payload_ready(mode, payload, generated_at.date()),
         "statuses": {k: v.get("status") for k, v in payload.get("etfs", {}).items()},
     }
-    (PUBLIC / "health.json").write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")
+    health["data_date"] = payload.get("official_data_date") if mode == "close" else generated_at.date().isoformat()
+    health["historical_cutoff"] = payload.get("historical_cutoff")
+    (PUBLIC / f"health_{mode}.json").write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Keep legacy top-level fields for existing consumers; preserve both modes.
+    modes = {}
+    for key in ("intraday", "close"):
+        p = PUBLIC / f"health_{key}.json"
+        if p.exists():
+            modes[key] = json.loads(p.read_text(encoding="utf-8"))
+    (PUBLIC / "health.json").write_text(json.dumps({**health, "modes": modes}, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def wait_until(not_before: str | None) -> None:
@@ -695,7 +707,12 @@ def main() -> None:
     payload: dict[str, Any] = {}
     for attempt in range(1, args.attempts + 1):
         now = datetime.now(TZ)
-        payload = run_intraday(now) if mode == "intraday" else run_close(now)
+        try:
+            payload = run_intraday(now) if mode == "intraday" else run_close(now)
+        except Exception as e:
+            payload = {"generated_at": now.isoformat(), "mode": mode, "etfs": {
+                symbol: {"status": "尚無法驗證", "error": str(e)} for symbol in SYMBOLS
+            }}
         if payload_ready(mode, payload, now.date()) or attempt == args.attempts:
             break
         if args.retry_seconds:
