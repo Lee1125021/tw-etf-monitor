@@ -22,9 +22,9 @@ on:
           - close
   schedule:
     # Run early enough to absorb observed GitHub schedule delays.
-    # Taiwan time: 10:41, 10:49, 15:31, 16:11, 18:11, weekdays.
-    - cron: '41 2 * * 1-5'
-    - cron: '49 2 * * 1-5'
+    # Taiwan time: 09:31, 09:47, 15:31, 16:11, 18:11, weekdays.
+    - cron: '31 1 * * 1-5'
+    - cron: '47 1 * * 1-5'
     - cron: '31 7 * * 1-5'
     - cron: '11 8 * * 1-5'
     - cron: '11 10 * * 1-5'
@@ -41,13 +41,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: etf-monitor-update
+  group: etf-monitor-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
   cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 110
     steps:
       - name: Checkout pull request
         if: github.event_name == 'pull_request'
@@ -85,7 +85,7 @@ jobs:
           EVENT_SCHEDULE='${{ github.event.schedule }}'
           if [ -n "$INPUT_MODE" ] && [ "$INPUT_MODE" != "auto" ]; then
             echo "mode=$INPUT_MODE" >> "$GITHUB_OUTPUT"
-          elif [ "$EVENT_SCHEDULE" = '41 2 * * 1-5' ] || [ "$EVENT_SCHEDULE" = '49 2 * * 1-5' ]; then
+          elif [ "$EVENT_SCHEDULE" = '31 1 * * 1-5' ] || [ "$EVENT_SCHEDULE" = '47 1 * * 1-5' ]; then
             echo 'mode=intraday' >> "$GITHUB_OUTPUT"
           elif [ "$EVENT_SCHEDULE" = '31 7 * * 1-5' ] || [ "$EVENT_SCHEDULE" = '11 8 * * 1-5' ] || [ "$EVENT_SCHEDULE" = '11 10 * * 1-5' ]; then
             echo 'mode=close' >> "$GITHUB_OUTPUT"
