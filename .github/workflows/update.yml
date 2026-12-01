@@ -104,6 +104,12 @@ jobs:
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
+          # A delayed prior-day close job must not sleep through the next morning.
+          NOW_TW=$(TZ=Asia/Taipei date +%H%M)
+          if [ '${{ steps.mode.outputs.mode }}' = 'close' ] && [ "$((10#$NOW_TW))" -lt 1500 ]; then
+            echo 'Skipping stale or premature close job; no data changed.'
+            exit 0
+          fi
           if [ '${{ steps.mode.outputs.mode }}' = 'intraday' ]; then
             python src/monitor.py --mode intraday --not-before 10:45 --attempts 3 --retry-seconds 45
           else
