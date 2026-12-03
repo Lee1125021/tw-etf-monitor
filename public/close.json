@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T15:59:41.588976+08:00",
+  "generated_at": "2026-12-03T17:16:31.871354+08:00",
   "mode": "close",
   "source_priority": [
     "TWSE STOCK_DAY",
@@ -9,46 +9,46 @@
   "etfs": {
     "0050": {
       "symbol": "0050",
-      "as_of": "2026-12-02",
+      "as_of": "2026-12-03",
       "status": "verified",
-      "official_close": 97.3,
-      "volume_shares": 132226602,
-      "ma60": 104.7033,
+      "official_close": 99.2,
+      "volume_shares": 94145212,
+      "ma60": 104.5867,
       "ma60_period": {
-        "start": "2026-09-03",
-        "end": "2026-12-02",
+        "start": "2026-09-04",
+        "end": "2026-12-03",
         "sessions": 60
       },
       "high52_close": 116.5,
       "high52_date": "2026-10-06",
       "high52_window": {
-        "start": "2025-12-03",
-        "end": "2026-12-02"
+        "start": "2025-12-04",
+        "end": "2026-12-03"
       },
-      "drawdown_pct": 16.4807,
+      "drawdown_pct": 14.8498,
       "thresholds": {
         "minus_10": 104.85,
         "minus_15": 99.025,
         "minus_20": 93.2
       },
-      "daily_return_pct": -0.6129,
+      "daily_return_pct": 1.9527,
       "triggers": {
         "close_below_ma60": true,
         "below_ma60_and_drawdown_ge_10": true,
-        "drawdown_ge_15": true,
+        "drawdown_ge_15": false,
         "drawdown_ge_20": false,
         "daily_return_le_minus_3": false
       },
       "validation": {
         "twse_monthly_history": true,
         "twse_openapi_same_day_match": true,
-        "twse_openapi_note": "STOCK_DAY_ALL date='1151201' expected=2026-12-02 close=97.9 expected_close=97.3 volume=158046454.0 expected_volume=132226602; MI_INDEX date=20261202 close=97.3 expected_close=97.3 volume=132226602.0 expected_volume=132226602",
+        "twse_openapi_note": "STOCK_DAY_ALL date='1151202' expected=2026-12-03 close=97.3 expected_close=99.2 volume=133826602.0 expected_volume=94145212; MI_INDEX date=20261203 close=99.2 expected_close=99.2 volume=94145212.0 expected_volume=94145212",
         "official_crosscheck_source": "MI_INDEX",
         "second_source": "Yahoo Finance daily",
         "second_source_match": true,
         "second_source_note": "matched via Yahoo daily",
         "corporate_action_configured": true,
-        "history_rows": 283,
+        "history_rows": 284,
         "publishable": true
       },
       "formulas": {
@@ -59,29 +59,29 @@
     },
     "0052": {
       "symbol": "0052",
-      "as_of": "2026-12-02",
+      "as_of": "2026-12-03",
       "status": "verified",
-      "official_close": 56.7,
-      "volume_shares": 15521130,
-      "ma60": 60.6992,
+      "official_close": 57.5,
+      "volume_shares": 17377455,
+      "ma60": 60.6308,
       "ma60_period": {
-        "start": "2026-09-03",
-        "end": "2026-12-02",
+        "start": "2026-09-04",
+        "end": "2026-12-03",
         "sessions": 60
       },
       "high52_close": 67.95,
       "high52_date": "2026-10-06",
       "high52_window": {
-        "start": "2025-12-03",
-        "end": "2026-12-02"
+        "start": "2025-12-04",
+        "end": "2026-12-03"
       },
-      "drawdown_pct": 16.5563,
+      "drawdown_pct": 15.379,
       "thresholds": {
         "minus_10": 61.155,
         "minus_15": 57.7575,
         "minus_20": 54.36
       },
-      "daily_return_pct": -0.6135,
+      "daily_return_pct": 1.4109,
       "triggers": {
         "close_below_ma60": true,
         "below_ma60_and_drawdown_ge_10": true,
@@ -92,13 +92,13 @@
       "validation": {
         "twse_monthly_history": true,
         "twse_openapi_same_day_match": true,
-        "twse_openapi_note": "STOCK_DAY_ALL date='1151201' expected=2026-12-02 close=57.05 expected_close=56.7 volume=23535425.0 expected_volume=15521130; MI_INDEX date=20261202 close=56.7 expected_close=56.7 volume=15521130.0 expected_volume=15521130",
+        "twse_openapi_note": "STOCK_DAY_ALL date='1151202' expected=2026-12-03 close=56.7 expected_close=57.5 volume=15521130.0 expected_volume=17377455; MI_INDEX date=20261203 close=57.5 expected_close=57.5 volume=17377455.0 expected_volume=17377455",
         "official_crosscheck_source": "MI_INDEX",
         "second_source": "Yahoo Finance daily",
         "second_source_match": true,
         "second_source_note": "matched via Yahoo daily",
         "corporate_action_configured": true,
-        "history_rows": 278,
+        "history_rows": 279,
         "publishable": true
       },
       "formulas": {
@@ -108,6 +108,6 @@
       }
     }
   },
-  "official_data_date": "2026-12-02",
+  "official_data_date": "2026-12-03",
   "is_today_official_data_available": true
 }

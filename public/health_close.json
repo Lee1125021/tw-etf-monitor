@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-02T15:59:41.588976+08:00",
+  "generated_at": "2026-12-03T17:16:31.871354+08:00",
   "mode": "close",
   "healthy": true,
   "statuses": {
     "0050": "verified",
     "0052": "verified"
   },
-  "data_date": "2026-12-02",
+  "data_date": "2026-12-03",
   "historical_cutoff": null
 }
