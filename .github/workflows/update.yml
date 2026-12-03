@@ -22,9 +22,9 @@ on:
           - close
   schedule:
     # Run early enough to absorb observed GitHub schedule delays.
-    # Taiwan time: 09:31, 09:47, 15:31, 16:11, 18:11, weekdays.
-    - cron: '31 1 * * 1-5'
-    - cron: '47 1 * * 1-5'
+    # Taiwan time: 10:41, 10:49, 15:31, 16:11, 18:11, weekdays.
+    - cron: '41 2 * * 1-5'
+    - cron: '49 2 * * 1-5'
     - cron: '31 7 * * 1-5'
     - cron: '11 8 * * 1-5'
     - cron: '11 10 * * 1-5'
@@ -47,7 +47,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 35
     steps:
       - name: Checkout pull request
         if: github.event_name == 'pull_request'
@@ -85,7 +85,7 @@ jobs:
           EVENT_SCHEDULE='${{ github.event.schedule }}'
           if [ -n "$INPUT_MODE" ] && [ "$INPUT_MODE" != "auto" ]; then
             echo "mode=$INPUT_MODE" >> "$GITHUB_OUTPUT"
-          elif [ "$EVENT_SCHEDULE" = '31 1 * * 1-5' ] || [ "$EVENT_SCHEDULE" = '47 1 * * 1-5' ]; then
+          elif [ "$EVENT_SCHEDULE" = '41 2 * * 1-5' ] || [ "$EVENT_SCHEDULE" = '49 2 * * 1-5' ]; then
             echo 'mode=intraday' >> "$GITHUB_OUTPUT"
           elif [ "$EVENT_SCHEDULE" = '31 7 * * 1-5' ] || [ "$EVENT_SCHEDULE" = '11 8 * * 1-5' ] || [ "$EVENT_SCHEDULE" = '11 10 * * 1-5' ]; then
             echo 'mode=close' >> "$GITHUB_OUTPUT"
@@ -111,6 +111,10 @@ jobs:
             exit 0
           fi
           if [ '${{ steps.mode.outputs.mode }}' = 'intraday' ]; then
+            if [ "$((10#$NOW_TW))" -lt 1030 ] || [ "$((10#$NOW_TW))" -ge 1330 ]; then
+              echo 'Skipping out-of-window intraday job; no data changed.'
+              exit 0
+            fi
             python src/monitor.py --mode intraday --not-before 10:45 --attempts 3 --retry-seconds 45
           else
             python src/monitor.py --mode close --not-before 15:35 --attempts 4 --retry-seconds 90
