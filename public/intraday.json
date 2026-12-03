@@ -1,28 +1,28 @@
 {
-  "generated_at": "2026-12-02T11:01:44.785693+08:00",
+  "generated_at": "2026-12-03T11:05:37.972502+08:00",
   "mode": "intraday",
   "source_priority": [
     "TWSE MIS real-time quote",
     "Yahoo Finance intraday cross-check"
   ],
-  "historical_cutoff": "2026-12-01",
+  "historical_cutoff": "2026-12-02",
   "etfs": {
     "0050": {
       "status": "尚無法驗證",
       "historical_validation": {
         "symbol": "0050",
-        "as_of": "2026-12-01",
+        "as_of": "2026-12-02",
         "status": "尚無法驗證",
         "validation": {
           "twse_monthly_history": true,
           "twse_openapi_same_day_match": true,
-          "twse_openapi_note": "STOCK_DAY_ALL date='1151201' expected=2026-12-01 close=97.9 expected_close=97.9 volume=158046454.0 expected_volume=158046454",
+          "twse_openapi_note": "STOCK_DAY_ALL date='1151202' expected=2026-12-02 close=97.3 expected_close=97.3 volume=133826602.0 expected_volume=133826602",
           "official_crosscheck_source": "STOCK_DAY_ALL",
           "second_source": "Yahoo Finance daily",
           "second_source_match": false,
           "second_source_note": "Yahoo daily row unavailable; Yahoo snapshot date mismatch",
           "corporate_action_configured": true,
-          "history_rows": 282,
+          "history_rows": 283,
           "publishable": false
         }
       }
@@ -31,18 +31,18 @@
       "status": "尚無法驗證",
       "historical_validation": {
         "symbol": "0052",
-        "as_of": "2026-12-01",
+        "as_of": "2026-12-02",
         "status": "尚無法驗證",
         "validation": {
           "twse_monthly_history": true,
           "twse_openapi_same_day_match": true,
-          "twse_openapi_note": "STOCK_DAY_ALL date='1151201' expected=2026-12-01 close=57.05 expected_close=57.05 volume=23535425.0 expected_volume=23535425",
+          "twse_openapi_note": "STOCK_DAY_ALL date='1151202' expected=2026-12-02 close=56.7 expected_close=56.7 volume=15521130.0 expected_volume=15521130",
           "official_crosscheck_source": "STOCK_DAY_ALL",
           "second_source": "Yahoo Finance daily",
           "second_source_match": false,
           "second_source_note": "Yahoo daily row unavailable; Yahoo snapshot date mismatch",
           "corporate_action_configured": true,
-          "history_rows": 277,
+          "history_rows": 278,
           "publishable": false
         }
       }
