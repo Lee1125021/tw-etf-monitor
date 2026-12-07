@@ -531,6 +531,25 @@ def run_close(now: datetime) -> dict[str, Any]:
     return output
 
 
+def verified_prior_close(cutoff: date) -> dict[str, Any] | None:
+    # Reuse only a previously fully verified official close for the exact session.
+    try:
+        payload = json.loads((PUBLIC / "close.json").read_text(encoding="utf-8"))
+        health = json.loads((PUBLIC / "health_close.json").read_text(encoding="utf-8"))
+        combined = json.loads((PUBLIC / "health.json").read_text(encoding="utf-8"))
+        if health != combined.get("modes", {}).get("close"):
+            return None
+        if (health.get("healthy") is not True or health.get("mode") != "close"
+                or health.get("data_date") != cutoff.isoformat()
+                or health.get("generated_at") != payload.get("generated_at")
+                or health.get("statuses") != {k: v.get("status") for k, v in payload.get("etfs", {}).items()}
+                or not payload_ready("close", payload, cutoff)):
+            return None
+        return payload
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return None
+
+
 def run_intraday(now: datetime) -> dict[str, Any]:
     # Historical indicators use the latest completed TWSE session only. The intraday price is official TWSE
     # MIS data and is never inserted into MA60/High52. Yahoo is validation-only.
@@ -538,7 +557,9 @@ def run_intraday(now: datetime) -> dict[str, Any]:
     if not sessions:
         raise ValidationError("Previous completed TWSE session unavailable")
     cutoff = max(sessions)
-    close_output = run_close(datetime.combine(cutoff, clock_time(16, 30), tzinfo=TZ))
+    close_output = verified_prior_close(cutoff)
+    if close_output is None:
+        close_output = run_close(datetime.combine(cutoff, clock_time(16, 30), tzinfo=TZ))
     out: dict[str, Any] = {
         "generated_at": now.isoformat(),
         "mode": "intraday",
