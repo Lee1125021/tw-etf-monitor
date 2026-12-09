@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07T11:08:26.746853+08:00",
+  "generated_at": "2026-12-09T10:58:46.080296+08:00",
   "mode": "intraday",
   "healthy": false,
   "statuses": {
     "0050": "尚無法驗證",
     "0052": "尚無法驗證"
   },
-  "data_date": "2026-12-07",
-  "historical_cutoff": "2026-12-04"
+  "data_date": "2026-12-09",
+  "historical_cutoff": "2026-12-08"
 }
