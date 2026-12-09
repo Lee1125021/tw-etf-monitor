@@ -321,7 +321,7 @@ def parse_twse_intraday_payload(payload: dict[str, Any], symbol: str) -> dict[st
     raw_date = str(row.get("d", ""))
     raw_time = str(row.get("t", ""))
     if not math.isfinite(price) or price <= 0 or len(raw_date) != 8 or not raw_time:
-        raise ValidationError(f"TWSE MIS quote incomplete for {symbol}")
+        raise ValidationError(f"TWSE MIS quote incomplete for {symbol}: z={row.get('z')!r}, d={raw_date!r}, t={raw_time!r}, y={row.get('y')!r}")
     quote_time = datetime.strptime(f"{raw_date} {raw_time}", "%Y%m%d %H:%M:%S").replace(tzinfo=TZ)
     return {
         "price": float(price),
@@ -508,7 +508,7 @@ def latest_completed_date(symbol: str, today: date) -> tuple[date, pd.DataFrame]
     return hist.iloc[-1]["date"], hist
 
 
-def run_close(now: datetime) -> dict[str, Any]:
+def run_close(now: datetime, target: date | None = None) -> dict[str, Any]:
     actions = load_actions()
     output: dict[str, Any] = {
         "generated_at": now.isoformat(),
@@ -519,7 +519,7 @@ def run_close(now: datetime) -> dict[str, Any]:
     dates = []
     for symbol in SYMBOLS:
         try:
-            as_of, hist = latest_completed_date(symbol, now.date())
+            as_of, hist = latest_completed_date(symbol, target or now.date())
             save_history(symbol, hist, actions)
             r = calculate(symbol, hist, actions)
             output["etfs"][symbol] = result_json(r)
@@ -527,7 +527,7 @@ def run_close(now: datetime) -> dict[str, Any]:
         except Exception as e:
             output["etfs"][symbol] = {"symbol": symbol, "status": "尚無法驗證", "error": str(e)}
     output["official_data_date"] = max(dates).isoformat() if dates else None
-    output["is_today_official_data_available"] = bool(dates and max(dates) == now.date())
+    output["is_today_official_data_available"] = bool(dates and max(dates) == (target or now.date()))
     return output
 
 
@@ -672,7 +672,7 @@ def payload_ready(mode: str, payload: dict[str, Any], expected_date: date) -> bo
     return True
 
 
-def write_outputs(mode: str, payload: dict[str, Any]) -> None:
+def write_outputs(mode: str, payload: dict[str, Any], expected_date: date | None = None) -> None:
     PUBLIC.mkdir(parents=True, exist_ok=True)
     target = PUBLIC / ("intraday.json" if mode == "intraday" else "close.json")
     target.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -680,7 +680,7 @@ def write_outputs(mode: str, payload: dict[str, Any]) -> None:
     health = {
         "generated_at": payload.get("generated_at"),
         "mode": mode,
-        "healthy": payload_ready(mode, payload, generated_at.date()),
+        "healthy": payload_ready(mode, payload, expected_date or generated_at.date()),
         "statuses": {k: v.get("status") for k, v in payload.get("etfs", {}).items()},
     }
     health["data_date"] = payload.get("official_data_date") if mode == "close" else generated_at.date().isoformat()
@@ -725,23 +725,33 @@ def main() -> None:
         print(json.dumps({"mode": mode, "skipped": True, "reason": "outside TWSE intraday window"}, ensure_ascii=False))
         return
 
+    expected_date = now.date()
+    if mode == "close":
+        end = now.date() if now.time() >= clock_time(15, 35) else now.date() - timedelta(days=1)
+        sessions = trading_sessions(end - timedelta(days=31), end)
+        if not sessions:
+            raise ValidationError("No completed TWSE session for close update")
+        expected_date = max(sessions)
+        if verified_prior_close(expected_date) is not None:
+            print("Verified close already current")
+            return
     payload: dict[str, Any] = {}
     for attempt in range(1, args.attempts + 1):
         now = datetime.now(TZ)
         try:
-            payload = run_intraday(now) if mode == "intraday" else run_close(now)
+            payload = run_intraday(now) if mode == "intraday" else run_close(now, expected_date)
         except Exception as e:
             payload = {"generated_at": now.isoformat(), "mode": mode, "etfs": {
                 symbol: {"status": "尚無法驗證", "error": str(e)} for symbol in SYMBOLS
             }}
-        if payload_ready(mode, payload, now.date()) or attempt == args.attempts:
+        if payload_ready(mode, payload, expected_date) or attempt == args.attempts:
             break
         if args.retry_seconds:
             time.sleep(args.retry_seconds)
 
-    write_outputs(mode, payload)
+    write_outputs(mode, payload, expected_date)
     print(json.dumps(payload, ensure_ascii=False, indent=2))
-    if not payload_ready(mode, payload, datetime.now(TZ).date()):
+    if not payload_ready(mode, payload, expected_date):
         raise SystemExit(2)
 
 

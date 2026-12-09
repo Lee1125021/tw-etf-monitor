@@ -106,7 +106,7 @@ jobs:
         run: |
           # A delayed prior-day close job must not sleep through the next morning.
           NOW_TW=$(TZ=Asia/Taipei date +%H%M)
-          if [ '${{ steps.mode.outputs.mode }}' = 'close' ] && [ "$((10#$NOW_TW))" -lt 1500 ]; then
+          if [ '${{ steps.mode.outputs.mode }}' = 'close' ] && [ "$((10#$NOW_TW))" -ge 900 ] && [ "$((10#$NOW_TW))" -lt 1535 ]; then
             echo 'Skipping stale or premature close job; no data changed.'
             exit 0
           fi
@@ -117,7 +117,7 @@ jobs:
             fi
             python src/monitor.py --mode intraday --not-before 10:45 --attempts 3 --retry-seconds 45
           else
-            python src/monitor.py --mode close --not-before 15:35 --attempts 4 --retry-seconds 90
+            python src/monitor.py --mode close --attempts 4 --retry-seconds 90
           fi
 
       - name: Commit generated data
