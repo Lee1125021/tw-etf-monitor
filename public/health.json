@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-22T01:00:26.063199+08:00",
+  "generated_at": "2026-12-22T23:10:50.716708+08:00",
   "mode": "close",
   "healthy": true,
   "statuses": {
     "0050": "verified",
     "0052": "verified"
   },
-  "data_date": "2026-12-21",
+  "data_date": "2026-12-22",
   "historical_cutoff": null,
   "modes": {
     "intraday": {
@@ -21,14 +21,14 @@
       "historical_cutoff": "2026-12-08"
     },
     "close": {
-      "generated_at": "2026-12-22T01:00:26.063199+08:00",
+      "generated_at": "2026-12-22T23:10:50.716708+08:00",
       "mode": "close",
       "healthy": true,
       "statuses": {
         "0050": "verified",
         "0052": "verified"
       },
-      "data_date": "2026-12-21",
+      "data_date": "2026-12-22",
       "historical_cutoff": null
     }
   }
